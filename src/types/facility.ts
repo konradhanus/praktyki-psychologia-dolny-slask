@@ -150,9 +150,15 @@ export type ViewMode = 'split' | 'list' | 'map';
 
 export type LocationScope = 'all' | 'wroclaw' | 'outside_wroclaw';
 
+export type KrkFilter = 'any' | 'no_krk' | 'requires_krk';
+
+export type SanepidFilter = 'any' | 'requires_sanepid' | 'no_sanepid';
+
 export type SortOption =
   | 'priority_default'
   | 'distance_asc'
+  | 'verification_desc'
+  | 'lead_time_asc'
   | 'financial_best'
   | 'uwr_historical_first'
   | 'name_asc';
@@ -189,6 +195,7 @@ export interface WorkingDaysValidationResult {
   recommendedDailyHours: number | null;
   excludedHolidays: Array<{ date: string; name: string }>;
   startsAfterRegistrationDeadline: boolean;
+  overlapsAfterRegistrationDeadline: boolean;
   selectedMonths: number[];
 }
 
@@ -201,13 +208,14 @@ export interface FilterState {
   subcategories: FacilitySubcategory[];
   locationScope: LocationScope;
   districts: WroclawDistrict[];
-  maxDistanceKm: number | null;
+  selectedCity: string | null;
+  maxDistanceKm: number;
   financialModels: FinancialModel[];
-  onlyNoKrk: boolean;
-  onlyNoSanepid: boolean;
+  krkFilter: KrkFilter;
+  sanepidFilter: SanepidFilter;
+  verificationStatuses: VerificationStatus[];
   onlySupervisorConfirmed: boolean;
   onlyUwrHistorical: boolean;
-  onlyVerifiedInternshipPage: boolean;
   sortBy: SortOption;
 }
 
@@ -216,13 +224,22 @@ export interface FacetCounts {
   categories: Record<FacilityCategory, number>;
   subcategories: Record<FacilitySubcategory, number>;
   districts: Record<WroclawDistrict, number>;
+  cities: Record<string, number>;
   financialModels: Record<FinancialModel, number>;
   locationScope: Record<LocationScope, number>;
-  onlyNoKrk: number;
-  onlyNoSanepid: number;
-  onlySupervisorConfirmed: number;
-  onlyUwrHistorical: number;
-  onlyVerifiedInternshipPage: number;
+  verificationStatuses: Record<VerificationStatus, number>;
+  krkNo: number;
+  krkYes: number;
+  sanepidYes: number;
+  sanepidNo: number;
+  uwrHistorical: number;
+  supervisorConfirmed: number;
+}
+
+export interface CityOption {
+  city: string;
+  count: number;
+  distanceKm: number;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -269,6 +286,18 @@ export interface PlannerBackupV1 {
   planner: PlannerStoreV1;
   checklists: ChecklistsStoreV1;
   studentProfile?: StudentProfileV1;
+}
+
+export type ImportBackupMode = 'replace' | 'merge';
+
+export type ImportBackupResult =
+  | { ok: true; importedCount: number; checklistCount: number }
+  | { ok: false; error: string };
+
+export interface ChecklistProgress {
+  completed: number;
+  total: number;
+  percent: number;
 }
 
 export type ChecklistStepCategory = 'uwr_formal' | 'financial' | 'medical_krk' | 'settlement';

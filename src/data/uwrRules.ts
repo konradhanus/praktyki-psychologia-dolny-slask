@@ -8,6 +8,7 @@ import type {
   PlannerStatus,
   PolishHoliday2027,
   PriorityTier,
+  SortOption,
   VerificationStatus,
   WroclawDistrict,
 } from '../types/facility';
@@ -132,36 +133,36 @@ export const POLISH_HOLIDAYS_2027: readonly PolishHoliday2027[] = [
 
 export const DATE_PRESETS_2027: readonly DatePreset[] = [
   {
-    id: 'feb-mar-2027',
-    label: 'Luty 2027 (3 tygodnie)',
-    shortLabel: 'Luty 2027',
+    id: 'from-feb-2027',
+    label: 'Od lutego 2027 (semestr letni)',
+    shortLabel: 'Od lutego 2027',
     from: '2027-02-01',
-    to: '2027-02-19',
-    description: '15 dni roboczych (maks. 120 h) na starcie semestru letniego.',
+    to: '2027-06-30',
+    description: 'Okno semestru letniego (luty–czerwiec 2027) z dużym zapasem dni roboczych.',
   },
   {
-    id: 'jul-2027',
-    label: 'Lipiec 2027 (wakacje, 3 tygodnie)',
-    shortLabel: 'Lipiec 2027',
+    id: 'summer-2027',
+    label: 'Wakacje 2027 (lipiec–wrzesień)',
+    shortLabel: 'Wakacje 2027',
+    from: '2027-07-01',
+    to: '2027-09-30',
+    description: 'Okres wakacyjny — pamiętaj o rejestracji praktyki w IPS UWr do 30.05.2027.',
+  },
+  {
+    id: 'full-window-2027',
+    label: 'Całe okno do deadlinu UWr (luty–wrzesień)',
+    shortLabel: 'Całe okno UWr',
+    from: '2027-02-01',
+    to: '2027-09-30',
+    description: 'Pełny dopuszczalny termin realizacji praktyki do 30.09.2027.',
+  },
+  {
+    id: 'compact-3w-jul-2027',
+    label: 'Kompaktowe 3 tygodnie (lipiec 2027)',
+    shortLabel: '3 tyg. · lipiec',
     from: '2027-07-05',
     to: '2027-07-23',
-    description: '15 dni roboczych (maks. 120 h) — pamiętaj o rejestracji w IPS do 30.05.2027.',
-  },
-  {
-    id: 'aug-2027',
-    label: 'Sierpień 2027 (wakacje, 3 tygodnie)',
-    shortLabel: 'Sierpień 2027',
-    from: '2027-08-02',
-    to: '2027-08-20',
-    description: '15 dni roboczych (maks. 120 h) w sierpniu.',
-  },
-  {
-    id: 'sep-2027',
-    label: 'Wrzesień 2027 (ostatnie okno)',
-    shortLabel: 'Wrzesień 2027',
-    from: '2027-09-01',
-    to: '2027-09-24',
-    description: '18 dni roboczych (maks. 144 h) — z bezpiecznym zapasem przed końcem 30.09.2027.',
+    description: '15 dni roboczych (maks. 120 h ≥ 105 h) — minimalny blok 3-tygodniowy.',
   },
 ] as const;
 
@@ -444,6 +445,16 @@ export const PLANNER_STATUS_LABELS: Record<PlannerStatus, string> = {
   skierowanie_zlozone: 'Skierowanie / Umowa w toku',
   przyjeta: 'Miejsce potwierdzone',
   odrzucona: 'Odrzucone / brak miejsc',
+};
+
+export const SORT_OPTION_LABELS: Record<SortOption, string> = {
+  priority_default: 'Priorytet kliniczny (szpital · psychiatria · Wrocław)',
+  distance_asc: 'Najbliżej Wrocławia',
+  verification_desc: 'Najwyższy poziom weryfikacji',
+  lead_time_asc: 'Najkrótszy czas wyprzedzenia zgłoszenia',
+  financial_best: 'Najkorzystniejsze finansowo',
+  uwr_historical_first: 'Historyczne miejsca praktyk UWr',
+  name_asc: 'Nazwa A–Z',
 };
 
 /* -------------------------------------------------------------------------- */
