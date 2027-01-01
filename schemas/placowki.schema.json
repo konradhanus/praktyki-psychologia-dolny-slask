@@ -475,7 +475,7 @@
           },
           "then": {
             "properties": {
-              "distance_from_wroclaw_km": { "const": 0 }
+              "distance_from_wroclaw_km": { "type": "number", "const": 0 }
             }
           }
         },
@@ -487,7 +487,10 @@
           "then": {
             "properties": {
               "district": { "type": "null" },
-              "distance_from_wroclaw_km": { "exclusiveMinimum": 0 }
+              "distance_from_wroclaw_km": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
             }
           }
         }

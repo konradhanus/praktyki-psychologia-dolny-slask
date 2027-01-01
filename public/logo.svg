@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="KlinikaPraktyk — znak klinicznej psychologii i mapy Dolnego Śląska">
+  <!-- Outer clinical shield / map pin silhouette -->
+  <path
+    d="M256 44C162 44 92 112 92 206C92 310 192 398 245 454C251 460 261 460 267 454C320 398 420 310 420 206C420 112 350 44 256 44Z"
+    fill="#0F2C4C"
+  />
+  <!-- Subtle clinical shield inner border ring -->
+  <circle cx="256" cy="204" r="118" fill="#FFFFFF" stroke="#0D8A72" stroke-width="10" />
+  <!-- Greek Psi (Ψ) — central clinical stem in Deep Clinical Navy -->
+  <path
+    d="M256 120V288"
+    stroke="#0F2C4C"
+    stroke-width="24"
+    stroke-linecap="round"
+  />
+  <!-- Greek Psi (Ψ) — embracing arms in Clinical Emerald -->
+  <path
+    d="M186 156C186 222 216 242 256 242C296 242 326 222 326 156"
+    stroke="#0D8A72"
+    stroke-width="22"
+    stroke-linecap="round"
+    fill="none"
+  />
+  <!-- Map anchor precision dot -->
+  <circle cx="256" cy="378" r="14" fill="#0D8A72" />
+</svg>

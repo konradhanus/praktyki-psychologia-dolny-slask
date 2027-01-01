@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="KlinikaPraktyk">
+  <!-- High-contrast navy clinical badge for light and dark browser tabs -->
+  <rect width="512" height="512" rx="112" fill="#0F2C4C" />
+  <!-- Clean white map pin / clinical shield silhouette -->
+  <path
+    d="M256 76C178 76 120 132 120 210C120 298 204 372 247 418C252 423 260 423 265 418C308 372 392 298 392 210C392 132 334 76 256 76Z"
+    fill="#F6F8FA"
+  />
+  <!-- Greek Psi (Ψ) — central stem -->
+  <path
+    d="M256 128V290"
+    stroke="#0F2C4C"
+    stroke-width="28"
+    stroke-linecap="round"
+  />
+  <!-- Greek Psi (Ψ) — Clinical Emerald arms -->
+  <path
+    d="M188 164C188 228 217 248 256 248C295 248 324 228 324 164"
+    stroke="#0D8A72"
+    stroke-width="26"
+    stroke-linecap="round"
+    fill="none"
+  />
+  <!-- Emerald precision anchor dot -->
+  <circle cx="256" cy="356" r="14" fill="#0D8A72" />
+</svg>

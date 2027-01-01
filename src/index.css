@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
+@import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+
+@theme {
+  /* Clinical Utility Color Palette — Zero Generic AI Neon Gradients */
+  --color-navy-950: #091d33;
+  --color-navy-900: #0F2C4C;
+  --color-navy-800: #163d66;
+  --color-navy-700: #1f5080;
+  --color-navy-100: #e7eef6;
+  --color-navy-50: #f2f6fa;
+
+  --color-emerald-clinical: #0D8A72;
+  --color-emerald-clinical-dark: #096b58;
+  --color-emerald-clinical-soft: #e6f5f1;
+
+  --color-canvas: #F6F8FA;
+  --color-surface: #FFFFFF;
+  --color-border-subtle: #DCE3EC;
+
+  --color-amber-clinical: #C97A10;
+  --color-amber-clinical-soft: #FEF5E7;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: #0f172a;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  /* High-contrast accessible keyboard focus ring */
+  :focus-visible {
+    outline: 2px solid #0D8A72;
+    outline-offset: 2px;
+  }
+}
+
+/* Leaflet clinical overrides */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+.marker-cluster-clinical {
+  background-color: rgba(15, 44, 76, 0.22);
+  border-radius: 9999px;
+}
+
+.marker-cluster-clinical > div {
+  background-color: #0F2C4C;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 44, 76, 0.35);
+}
