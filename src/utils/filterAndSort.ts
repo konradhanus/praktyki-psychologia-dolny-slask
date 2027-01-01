@@ -19,7 +19,7 @@ import type {
 } from '../types/facility';
 import { facilityMatchesDateRange } from './dateValidation';
 
-export const DEFAULT_MAX_DISTANCE_KM = 150;
+export const DEFAULT_MAX_DISTANCE_KM = 200;
 
 export const DEFAULT_FILTERS: FilterState = {
   query: '',

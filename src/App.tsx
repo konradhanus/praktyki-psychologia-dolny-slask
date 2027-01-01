@@ -85,16 +85,58 @@ interface ActiveChip {
   onRemove: () => void;
 }
 
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
+
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return true;
+    }
+    return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+  });
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+    const mql = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    setIsDesktop(mql.matches);
+    const handler = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+    };
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
+  }, []);
+
+  return isDesktop;
+}
+
 export default function App() {
   const { dataset, facilities, loading, error, reload } = useFacilities();
   const planner = usePlanner();
   const pwa = usePwaStatus();
+  const isDesktop = useIsDesktop();
 
   const [activeTab, setActiveTab] = useState<AppTab>('search');
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [desktopView, setDesktopView] = useState<ViewMode>('split');
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const handleTabChange = useCallback((tab: AppTab) => {
+    setActiveTab(tab);
+    try {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } catch {
+      // ignore in jsdom
+    }
+  }, []);
 
   const [hoveredFacilityId, setHoveredFacilityId] = useState<string | null>(
     null,
@@ -352,7 +394,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col bg-canvas text-slate-900">
       <Header
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={handleTabChange}
         shortlistCount={planner.shortlistCount}
         isOnline={pwa.isOnline}
         canInstall={pwa.canInstall}
@@ -626,14 +668,50 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Active Results: Desktop Split / List / Map & Mobile List / Map */}
+                  {/* Active Results: Single-mount Desktop OR Mobile view */}
                   {!loading && visibleFacilities.length > 0 && (
                     <div className="mt-4">
-                      {/* Desktop Views (lg+) */}
-                      <div className="hidden lg:block">
-                        {desktopView === 'split' && (
-                          <div className="grid grid-cols-12 items-start gap-4">
-                            <div className="col-span-6 space-y-3 xl:col-span-6">
+                      {isDesktop ? (
+                        <>
+                          {desktopView === 'split' && (
+                            <div className="grid grid-cols-12 items-start gap-4">
+                              <div className="col-span-6 space-y-3 xl:col-span-6">
+                                {visibleFacilities.map((facility) => {
+                                  const entry = planner.getEntry(facility.id);
+                                  return (
+                                    <FacilityCard
+                                      key={facility.id}
+                                      facility={facility}
+                                      isHovered={
+                                        hoveredFacilityId === facility.id
+                                      }
+                                      isSelected={
+                                        selectedFacilityId === facility.id
+                                      }
+                                      isShortlisted={Boolean(entry)}
+                                      plannerStatus={entry?.status}
+                                      onHover={setHoveredFacilityId}
+                                      onSelect={handleOpenFacility}
+                                      onToggleShortlist={planner.toggleShortlist}
+                                    />
+                                  );
+                                })}
+                              </div>
+                              <div className="sticky top-20 col-span-6 h-[calc(100vh-6.5rem)] xl:col-span-6">
+                                <FacilityMap
+                                  facilities={visibleFacilities}
+                                  hoveredFacilityId={hoveredFacilityId}
+                                  selectedFacilityId={selectedFacilityId}
+                                  isOnline={pwa.isOnline}
+                                  onHover={setHoveredFacilityId}
+                                  onSelect={handleOpenFacility}
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          {desktopView === 'list' && (
+                            <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
                               {visibleFacilities.map((facility) => {
                                 const entry = planner.getEntry(facility.id);
                                 return (
@@ -655,7 +733,10 @@ export default function App() {
                                 );
                               })}
                             </div>
-                            <div className="sticky top-20 col-span-6 h-[calc(100vh-6.5rem)] xl:col-span-6">
+                          )}
+
+                          {desktopView === 'map' && (
+                            <div className="h-[calc(100vh-14rem)] min-h-[540px]">
                               <FacilityMap
                                 facilities={visibleFacilities}
                                 hoveredFacilityId={hoveredFacilityId}
@@ -665,82 +746,39 @@ export default function App() {
                                 onSelect={handleOpenFacility}
                               />
                             </div>
-                          </div>
-                        )}
-
-                        {desktopView === 'list' && (
-                          <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-                            {visibleFacilities.map((facility) => {
-                              const entry = planner.getEntry(facility.id);
-                              return (
-                                <FacilityCard
-                                  key={facility.id}
-                                  facility={facility}
-                                  isHovered={hoveredFacilityId === facility.id}
-                                  isSelected={
-                                    selectedFacilityId === facility.id
-                                  }
-                                  isShortlisted={Boolean(entry)}
-                                  plannerStatus={entry?.status}
-                                  onHover={setHoveredFacilityId}
-                                  onSelect={handleOpenFacility}
-                                  onToggleShortlist={planner.toggleShortlist}
-                                />
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {desktopView === 'map' && (
-                          <div className="h-[calc(100vh-14rem)] min-h-[540px]">
-                            <FacilityMap
-                              facilities={visibleFacilities}
-                              hoveredFacilityId={hoveredFacilityId}
-                              selectedFacilityId={selectedFacilityId}
-                              isOnline={pwa.isOnline}
-                              onHover={setHoveredFacilityId}
-                              onSelect={handleOpenFacility}
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Mobile Views (<lg) */}
-                      <div className="lg:hidden">
-                        {mobileView === 'list' ? (
-                          <div className="space-y-3">
-                            {visibleFacilities.map((facility) => {
-                              const entry = planner.getEntry(facility.id);
-                              return (
-                                <FacilityCard
-                                  key={facility.id}
-                                  facility={facility}
-                                  isHovered={hoveredFacilityId === facility.id}
-                                  isSelected={
-                                    selectedFacilityId === facility.id
-                                  }
-                                  isShortlisted={Boolean(entry)}
-                                  plannerStatus={entry?.status}
-                                  onHover={setHoveredFacilityId}
-                                  onSelect={handleOpenFacility}
-                                  onToggleShortlist={planner.toggleShortlist}
-                                />
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          <div className="h-[72vh] min-h-[440px]">
-                            <FacilityMap
-                              facilities={visibleFacilities}
-                              hoveredFacilityId={hoveredFacilityId}
-                              selectedFacilityId={selectedFacilityId}
-                              isOnline={pwa.isOnline}
-                              onHover={setHoveredFacilityId}
-                              onSelect={handleOpenFacility}
-                            />
-                          </div>
-                        )}
-                      </div>
+                          )}
+                        </>
+                      ) : mobileView === 'list' ? (
+                        <div className="space-y-3">
+                          {visibleFacilities.map((facility) => {
+                            const entry = planner.getEntry(facility.id);
+                            return (
+                              <FacilityCard
+                                key={facility.id}
+                                facility={facility}
+                                isHovered={hoveredFacilityId === facility.id}
+                                isSelected={selectedFacilityId === facility.id}
+                                isShortlisted={Boolean(entry)}
+                                plannerStatus={entry?.status}
+                                onHover={setHoveredFacilityId}
+                                onSelect={handleOpenFacility}
+                                onToggleShortlist={planner.toggleShortlist}
+                              />
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="h-[72vh] min-h-[440px]">
+                          <FacilityMap
+                            facilities={visibleFacilities}
+                            hoveredFacilityId={hoveredFacilityId}
+                            selectedFacilityId={selectedFacilityId}
+                            isOnline={pwa.isOnline}
+                            onHover={setHoveredFacilityId}
+                            onSelect={handleOpenFacility}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -749,12 +787,13 @@ export default function App() {
           </div>
 
           {/* Booking-style Mobile Floating Map / List Toggle */}
-          {!loading &&
+          {!isDesktop &&
+            !loading &&
             !error &&
             visibleFacilities.length > 0 &&
             !selectedFacility &&
             !mobileFiltersOpen && (
-              <div className="fixed bottom-5 left-1/2 z-30 -translate-x-1/2 lg:hidden">
+              <div className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2">
                 <button
                   type="button"
                   onClick={() =>
@@ -798,7 +837,7 @@ export default function App() {
             onRemove={planner.removeFromShortlist}
             onExportJson={planner.exportBackup}
             onImportJson={planner.importBackup}
-            onGoToSearch={() => setActiveTab('search')}
+            onGoToSearch={() => handleTabChange('search')}
           />
         </main>
       )}
@@ -806,7 +845,7 @@ export default function App() {
       {/* TAB 3: UWR FORMAL GUIDE */}
       {activeTab === 'guide' && (
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-6 sm:px-6">
-          <UwrGuideView onGoToSearch={() => setActiveTab('search')} />
+          <UwrGuideView onGoToSearch={() => handleTabChange('search')} />
         </main>
       )}
 

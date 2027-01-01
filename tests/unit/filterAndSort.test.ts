@@ -265,6 +265,19 @@ describe('filterFacilities', () => {
     expect(byCity.map((f) => f.id)).toEqual(['jelenia-gora-czp']);
   });
 
+  it('includes far Lower Silesian sites (>150 km, e.g. Sieniawka 155 km) under DEFAULT_FILTERS', () => {
+    const sieniawka: Facility = {
+      ...BASE,
+      id: 'ds-sieniawka-155',
+      city: 'Sieniawka',
+      is_wroclaw: false,
+      district: null,
+      distance_from_wroclaw_km: 155,
+    };
+    const res = filterFacilities([...FIXTURES, sieniawka], DEFAULT_FILTERS);
+    expect(res.some((f) => f.id === 'ds-sieniawka-155')).toBe(true);
+  });
+
   it('filters seasonal availability by chosen dateRange when enabled', () => {
     const febOnly = filterFacilities(FIXTURES, {
       ...DEFAULT_FILTERS,

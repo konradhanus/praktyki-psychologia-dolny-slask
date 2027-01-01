@@ -14,6 +14,7 @@ import {
   UWR_LIMITS,
   WROCLAW_DISTRICTS,
 } from '../data/uwrRules';
+import { DEFAULT_MAX_DISTANCE_KM } from '../utils/filterAndSort';
 import type {
   CityOption,
   FilterState,
@@ -280,8 +281,8 @@ export function SearchBar({
                       Promień od Wrocławia
                     </label>
                     <span className="font-bold text-navy-900 tabular-nums">
-                      {filters.maxDistanceKm >= 150
-                        ? 'Cały region (≤ 150 km)'
+                      {filters.maxDistanceKm >= DEFAULT_MAX_DISTANCE_KM
+                        ? `Cały region (≤ ${DEFAULT_MAX_DISTANCE_KM} km)`
                         : `≤ ${filters.maxDistanceKm} km`}
                     </span>
                   </div>
@@ -289,7 +290,7 @@ export function SearchBar({
                     id="kp-radius-slider"
                     type="range"
                     min={0}
-                    max={150}
+                    max={DEFAULT_MAX_DISTANCE_KM}
                     step={5}
                     value={filters.maxDistanceKm}
                     onChange={(e) =>

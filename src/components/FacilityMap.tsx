@@ -158,15 +158,11 @@ export function FacilityMap({
       scrollWheelZoom: true,
     });
 
-    L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
-      },
-    ).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+    }).addTo(map);
 
     const clusterGroup = L.markerClusterGroup({
       showCoverageOnHover: false,
@@ -342,7 +338,7 @@ export function FacilityMap({
   }, [hoveredFacilityId, selectedFacilityId]);
 
   return (
-    <div className="relative h-full min-h-[420px] w-full overflow-hidden rounded-xl border border-border-subtle bg-slate-100 shadow-2xs">
+    <div className="relative isolate z-0 h-full min-h-[420px] w-full overflow-hidden rounded-xl border border-border-subtle bg-slate-100 shadow-2xs">
       <div
         ref={containerRef}
         className="h-full w-full"
@@ -370,8 +366,8 @@ export function FacilityMap({
         </div>
       )}
 
-      {/* Compact legend overlay */}
-      <div className="pointer-events-auto absolute bottom-3 left-3 z-[400] rounded-lg border border-border-subtle bg-white/95 px-3 py-2 text-[11px] text-slate-700 shadow-sm backdrop-blur-xs">
+      {/* Compact legend overlay (elevated on mobile above bottom-center floating toggle) */}
+      <div className="pointer-events-auto absolute bottom-16 left-3 z-[400] rounded-lg border border-border-subtle bg-white/95 px-3 py-2 text-[11px] text-slate-700 shadow-sm backdrop-blur-xs lg:bottom-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <span
