@@ -1,0 +1,497 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://praktyki-psychologia-dolny-slask.local/schemas/placowki.schema.json",
+  "title": "Praktyki Psychologia UWr — Dolny Śląsk: Baza Placówek",
+  "description": "Strict schema contract for public/data/placowki.json enforcing UWr Clinical & Health Psychology mandatory internship rules and Zero-Hallucination verification metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metadata", "facilities"],
+  "properties": {
+    "metadata": {
+      "$ref": "#/definitions/DatasetMetadata"
+    },
+    "facilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/Facility"
+      }
+    }
+  },
+  "definitions": {
+    "DatasetMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "generated_at",
+        "last_verified_date",
+        "region",
+        "uwr_academic_year",
+        "total_count",
+        "rules_reference"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Semantic version of the dataset (e.g. 1.0.0)."
+        },
+        "generated_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "ISO 8601 UTC/offset timestamp when the dataset was compiled."
+        },
+        "last_verified_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Most recent verification date across the dataset (YYYY-MM-DD)."
+        },
+        "region": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Geographic coverage (e.g. Województwo dolnośląskie)."
+        },
+        "uwr_academic_year": {
+          "type": "string",
+          "minLength": 4,
+          "description": "Target UWr academic year (e.g. 2026/2027)."
+        },
+        "total_count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Exact number of facility records; must match facilities.length."
+        },
+        "rules_reference": {
+          "description": "Reference to UWr legal acts governing the internships.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 5
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 5
+              }
+            }
+          ]
+        }
+      }
+    },
+    "TriStateRequirement": {
+      "description": "Confirmed boolean requirement or explicit 'do_potwierdzenia' when unpublished.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "const": "do_potwierdzenia"
+        }
+      ]
+    },
+    "Coordinates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lng", "geocode_precision"],
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": 50.09,
+          "maximum": 51.82,
+          "description": "Latitude within Lower Silesia (Dolny Śląsk) bounding box."
+        },
+        "lng": {
+          "type": "number",
+          "minimum": 14.81,
+          "maximum": 17.8,
+          "description": "Longitude within Lower Silesia (Dolny Śląsk) bounding box."
+        },
+        "geocode_precision": {
+          "type": "string",
+          "enum": ["exact_building", "street", "city_verified"]
+        }
+      }
+    },
+    "FacilityRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requires_uwr_agreement",
+        "requires_oc_nnw",
+        "requires_krk",
+        "requires_sanepid",
+        "requires_wzw_b",
+        "requires_medical_clearance",
+        "requires_own_coat_shoes",
+        "additional_notes"
+      ],
+      "properties": {
+        "requires_uwr_agreement": {
+          "type": "boolean",
+          "description": "Whether UWr Umowa o organizacji praktyk (Zał. nr 3) is required."
+        },
+        "requires_oc_nnw": {
+          "type": "boolean",
+          "description": "Whether student OC + NNW insurance is required."
+        },
+        "requires_krk": {
+          "$ref": "#/definitions/TriStateRequirement",
+          "description": "KRK criminal record check (Ustawa Kamilka) — required only when working with minors."
+        },
+        "requires_sanepid": {
+          "$ref": "#/definitions/TriStateRequirement"
+        },
+        "requires_wzw_b": {
+          "$ref": "#/definitions/TriStateRequirement"
+        },
+        "requires_medical_clearance": {
+          "$ref": "#/definitions/TriStateRequirement"
+        },
+        "requires_own_coat_shoes": {
+          "$ref": "#/definitions/TriStateRequirement"
+        },
+        "additional_notes": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "FacilityAvailability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "available_months", "lead_time_days", "lead_time_note"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["continuous", "seasonal", "do_potwierdzenia"]
+        },
+        "available_months": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "description": "Calendar months (1..12) when internships are accepted; empty array allowed if 'do_potwierdzenia'."
+        },
+        "lead_time_days": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Recommended advance application notice in days, or null if unpublished."
+        },
+        "lead_time_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "FacilityContact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "department",
+        "email",
+        "phone",
+        "contact_form_url",
+        "application_instructions"
+      ],
+      "properties": {
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unit/office handling internship applications (e.g. Dział Kadr, Sekretariat)."
+        },
+        "email": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+            }
+          ]
+        },
+        "phone": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 5
+            }
+          ]
+        },
+        "contact_form_url": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^https?://\\S+$"
+            }
+          ]
+        },
+        "application_instructions": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "FacilityVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "website",
+        "internship_page_url",
+        "source_urls",
+        "last_verified_at",
+        "verification_notes"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["verified_internship_page", "verified_general_contact"]
+        },
+        "website": {
+          "type": "string",
+          "pattern": "^https?://\\S+$"
+        },
+        "internship_page_url": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^https?://\\S+$"
+            }
+          ]
+        },
+        "source_urls": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^https?://\\S+$"
+          }
+        },
+        "last_verified_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "verification_notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Facility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "department_name",
+        "category",
+        "subcategories",
+        "priority_tier",
+        "city",
+        "is_wroclaw",
+        "district",
+        "county",
+        "address",
+        "postal_code",
+        "coordinates",
+        "distance_from_wroclaw_km",
+        "mode",
+        "supports_105h_single_site",
+        "psychologist_supervisor_confirmed",
+        "financial_model",
+        "fee_details",
+        "fee_amount_pln",
+        "uwr_historical_site",
+        "requirements",
+        "availability",
+        "contact",
+        "verification",
+        "summary_pl"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Unique kebab-case slug identifier."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Official facility / institution name."
+        },
+        "department_name": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Specific clinical ward, clinic, or department."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "psychiatric_hospital",
+            "hospital_ward",
+            "czp_nfz",
+            "addiction_center",
+            "hospice_palliative",
+            "neuropsychiatry_rehab",
+            "clinic_private_public"
+          ]
+        },
+        "subcategories": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "psychiatria_calodobowa",
+              "psychiatria_dzienna",
+              "psychiatria_dzieci_mlodziezy",
+              "psychogeriatria_alzheimer",
+              "neurologia",
+              "onkologia",
+              "rehabilitacja",
+              "ginekologia_poloznictwo",
+              "pediatria",
+              "somatyka",
+              "czp",
+              "uzaleznienia",
+              "hospicjum",
+              "poradnia_zp",
+              "psychoterapia_kliniczna"
+            ]
+          }
+        },
+        "priority_tier": {
+          "type": "integer",
+          "enum": [1, 2, 3],
+          "description": "1 = psychiatric hospital/ward, 2 = somatic/general hospital ward with psychologist, 3 = CZP/clinic/addiction/hospice/neuropsychiatry."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2
+        },
+        "is_wroclaw": {
+          "type": "boolean"
+        },
+        "district": {
+          "enum": [
+            "Krzyki",
+            "Fabryczna",
+            "Psie Pole",
+            "Śródmieście",
+            "Stare Miasto",
+            null
+          ]
+        },
+        "county": {
+          "type": "string",
+          "minLength": 2
+        },
+        "address": {
+          "type": "string",
+          "minLength": 2
+        },
+        "postal_code": {
+          "type": "string",
+          "pattern": "^\\d{2}-\\d{3}$"
+        },
+        "coordinates": {
+          "$ref": "#/definitions/Coordinates"
+        },
+        "distance_from_wroclaw_km": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mode": {
+          "const": "onsite",
+          "description": "UWr requires 100% onsite attendance; remote/online internships are forbidden."
+        },
+        "supports_105h_single_site": {
+          "const": true,
+          "description": "UWr requires completing at least 105 clock hours in a single facility."
+        },
+        "psychologist_supervisor_confirmed": {
+          "type": "boolean",
+          "description": "Whether an employed psychologist supervisor is explicitly confirmed in public sources."
+        },
+        "financial_model": {
+          "type": "string",
+          "enum": ["free", "employer_pays", "student_pays", "unknown_verify"]
+        },
+        "fee_details": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Factual fee/compensation note, or 'do_potwierdzenia' when unknown."
+        },
+        "fee_amount_pln": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "uwr_historical_site": {
+          "type": "boolean",
+          "description": "Whether this site is a historically documented UWr clinical psychology internship host."
+        },
+        "requirements": {
+          "$ref": "#/definitions/FacilityRequirements"
+        },
+        "availability": {
+          "$ref": "#/definitions/FacilityAvailability"
+        },
+        "contact": {
+          "$ref": "#/definitions/FacilityContact"
+        },
+        "verification": {
+          "$ref": "#/definitions/FacilityVerification"
+        },
+        "summary_pl": {
+          "type": "string",
+          "minLength": 10,
+          "description": "Concise factual Polish description (2-3 sentences)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "is_wroclaw": { "const": true } },
+            "required": ["is_wroclaw"]
+          },
+          "then": {
+            "properties": {
+              "distance_from_wroclaw_km": { "const": 0 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "is_wroclaw": { "const": false } },
+            "required": ["is_wroclaw"]
+          },
+          "then": {
+            "properties": {
+              "district": { "type": "null" },
+              "distance_from_wroclaw_km": { "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
