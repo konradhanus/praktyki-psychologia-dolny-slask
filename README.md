@@ -4,6 +4,21 @@ Statyczna aplikacja internetowa **PWA** (bez backendu w produkcji) w ergonomii w
 
 ---
 
+## Zweryfikowana baza placówek (stan na `2027-01-01`)
+
+Wszystkie wpisy w [`public/data/placowki.json`](public/data/placowki.json) przeszły dwuetapową weryfikację źródeł publicznych (oficjalne strony placówek, BIP, NFZ/RPWDL), geokodowanie przez OSM Nominatim oraz automatyczną bramkę `scripts/validate-db.mjs --check-urls` (**0 błędów schematu, 0 martwych linków**):
+
+| Metryka | Stan zweryfikowany |
+| --- | --- |
+| **Łączna liczba unikalnych placówek / oddziałów** | **88** (100% stacjonarnie, min. 105 h w 1 placówce) |
+| **Zasięg geograficzny** | **54** we Wrocławiu (wszystkie 5 dzielnic: Krzyki 20, Psie Pole 12, Śródmieście 11, Fabryczna 7, Stare Miasto 4) + **34** w 24 innych miastach Dolnego Śląska (**25 miast łącznie**) |
+| **Priorytety kliniczne** | **25** Priorytet 1 (szpitale i oddziały psychiatryczne) · **32** Priorytet 2 (inne oddziały szpitalne z psychologiem) · **31** Priorytet 3 (CZP NFZ, uzależnienia, hospicja, neuropsychiatria, poradnie) |
+| **Modele finansowe** | **8** bezpłatnych (`free`) · **10** odpłatnych po stronie studenta (`student_pays`) · **0** wynagradzanych (`employer_pays`) · **70** do potwierdzenia (`unknown_verify`) |
+| **Poziom weryfikacji i źródła** | **36** oficjalnych podstron praktyk (`verified_internship_page`) · **52** zweryfikowane kontakty ogólne (`verified_general_contact`) · **294** sprawdzone unikalne URL-e (**0 martwych**) |
+| **Kwalifikacja UWr i geokodowanie** | **29** historycznych miejsc praktyk UWr · **84/88** potwierdzony opiekun psycholog · **88/88** precyzja geokodowania `exact_building` |
+
+---
+
 ## Zgodność formalna z regulaminami UWr
 
 Logika walidacji terminów, filtry, checklista dokumentów oraz zakładka **Przewodnik UWr** są oparte bezpośrednio na obowiązujących aktach uczelnianych:
