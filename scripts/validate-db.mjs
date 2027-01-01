@@ -23,6 +23,12 @@ const BBOX = {
   lngMax: 17.8,
 };
 
+const TLS_WARNING_CODES = new Set([
+  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'CERT_HAS_EXPIRED',
+  'CERT_NOT_YET_VALID',
+]);
+
 function parseArgs(argv) {
   let filePath = path.join(ROOT, 'public', 'data', 'placowki.json');
   let checkUrls = false;
@@ -90,9 +96,14 @@ async function checkSingleUrl(url, timeoutMs = 12000) {
       }
       return { ok: true, status: response.status };
     } catch (err) {
+      const errorCode = err?.cause?.code || err?.code || null;
       return {
         ok: false,
-        error: err?.name === 'AbortError' ? `TIMEOUT (${timeoutMs}ms)` : err?.cause?.code || err?.message || String(err),
+        errorCode,
+        error:
+          err?.name === 'AbortError'
+            ? `TIMEOUT (${timeoutMs}ms)`
+            : errorCode || err?.message || String(err),
       };
     } finally {
       clearTimeout(timer);
@@ -110,6 +121,13 @@ async function checkSingleUrl(url, timeoutMs = 12000) {
   }
 
   if (!res.ok) {
+    const isTlsWarning =
+      (res.errorCode && TLS_WARNING_CODES.has(res.errorCode)) ||
+      String(res.error).includes('UNABLE_TO_VERIFY_LEAF_SIGNATURE') ||
+      String(res.error).includes('CERT_HAS_EXPIRED');
+    if (isTlsWarning) {
+      return { url, category: 'TLS_WARNING', detail: res.error };
+    }
     return { url, category: 'BROKEN', detail: res.error };
   }
   if (res.status >= 200 && res.status < 400) {
@@ -345,16 +363,24 @@ async function main() {
 
     const okUrls = urlResults.filter((r) => r.category === 'OK');
     const botWallUrls = urlResults.filter((r) => r.category === 'BOT_WALL');
+    const tlsWarningUrls = urlResults.filter((r) => r.category === 'TLS_WARNING');
     const brokenUrls = urlResults.filter((r) => r.category === 'BROKEN');
     brokenUrlCount = brokenUrls.length;
 
     console.log(`  URLs OK (2xx/3xx):            ${okUrls.length}`);
     console.log(`  URLs Bot-Wall (401/403/429):  ${botWallUrls.length}`);
+    console.log(`  URLs TLS Warning (CA/Clock):  ${tlsWarningUrls.length}`);
     console.log(`  URLs Broken (404/5xx/DNS):    ${brokenUrls.length}`);
 
     if (botWallUrls.length > 0) {
       console.log('\n[WARN] Bot-Wall / WAF responses (manual browser verification advised):');
       for (const item of botWallUrls) {
+        console.log(`  - [${item.detail}] ${item.url} (facilities: ${Array.from(urlOwners.get(item.url)).join(', ')})`);
+      }
+    }
+    if (tlsWarningUrls.length > 0) {
+      console.log('\n[WARN] TLS Certificate / Chain warnings (missing intermediate CA or system clock skew — non-fatal):');
+      for (const item of tlsWarningUrls) {
         console.log(`  - [${item.detail}] ${item.url} (facilities: ${Array.from(urlOwners.get(item.url)).join(', ')})`);
       }
     }

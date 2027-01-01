@@ -1,0 +1,58 @@
+name: CI — Validate DB, Typecheck, Test & Build PWA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Schema Gate, Unit Tests & Static PWA Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate placowki.json against JSON Schema & UWr rules
+        run: npm run validate:db
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Run Vitest unit & component tests
+        run: npm test
+
+      - name: Build static PWA bundle (dist/)
+        run: npm run build
+
+      - name: Verify static FTP / PWA build artifacts
+        run: |
+          test -f dist/index.html
+          test -f dist/manifest.webmanifest
+          test -f dist/sw.js
+          test -f dist/.htaccess
+          test -f dist/data/placowki.json
+          test -f dist/icons/icon-192.png
+          test -f dist/icons/icon-512.png
+          test -f dist/icons/icon-512-maskable.png
+          test -f dist/icons/apple-touch-icon.png
+
+      - name: Upload ready-to-FTP dist/ artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: klinikapraktyk-dist
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
